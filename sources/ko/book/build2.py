@@ -494,10 +494,11 @@ cov_html=f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesh
 .bk .isbn{{position:absolute;left:0;top:150mm;font-family:var(--sans);font-size:7pt;color:var(--mut);letter-spacing:.08em}}
 .pub{{position:absolute;font-family:var(--sans);color:var(--ink);font-weight:600;letter-spacing:.06em;margin:0;white-space:nowrap}}
 .pub.f{{right:24mm;bottom:30mm;font-size:10.5pt;line-height:normal}}
-.pub.b{{right:28mm;bottom:20mm;font-size:8pt;line-height:1.5}}
+.pub.b{{right:28mm;bottom:69mm;font-size:8pt;line-height:1.5}}
+.bcbox{{position:absolute;left:114.7mm;bottom:18mm;width:69.3mm;height:46.3mm;background:#fff}}
 </style></head><body>
 <div class="pg"><img src="{cover_img}"><div class="ft"><div class="k">VIDEO PRODUCTION · A PRACTICAL TEXTBOOK</div><h1>영상 제작<br>실무 교본</h1><p class="s">기획에서 납품까지, 수업과 현장에서 함께 펼치는 13개 챕터</p><p class="a">안지아</p></div><p class="pub f">주식회사 도쉼</p></div>
-<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">영상은 찍는 일이 아니라<br>보여 줄 것과 감출 것을 고르는 일이다.</p><p class="b">스토리보드 한 칸에서 LED 파사드까지, 첫 콜타임에서 첫 릴까지. 이 책은 기법의 목록이 아니라 현장에서 내리는 판단의 순서를 담았다. 실습을 먼저 하고 이론은 뒤에 두었으며, 모든 도판은 "왜 이렇게 찍는가"에 답하도록 다시 그렸다. 생성형 AI가 공정에 들어온 지금, 바뀌지 않는 것 — 눈, 약속, 마무리 — 을 연습하는 책이다.</p><p class="a">안지아 지음</p></div><p class="pub b">주식회사 도쉼</p></div>
+<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">영상은 찍는 일이 아니라<br>보여 줄 것과 감출 것을 고르는 일이다.</p><p class="b">스토리보드 한 칸에서 LED 파사드까지, 첫 콜타임에서 첫 릴까지. 이 책은 기법의 목록이 아니라 현장에서 내리는 판단의 순서를 담았다. 실습을 먼저 하고 이론은 뒤에 두었으며, 모든 도판은 "왜 이렇게 찍는가"에 답하도록 다시 그렸다. 생성형 AI가 공정에 들어온 지금, 바뀌지 않는 것 — 눈, 약속, 마무리 — 을 연습하는 책이다.</p><p class="a">안지아 지음</p></div><div class="bcbox"></div><p class="pub b">주식회사 도쉼</p></div>
 </body></html>'''
 open('covers.html','w',encoding='utf-8').write(cov_html)
 subprocess.run(['node','render_plain.js','covers.html','covers.pdf'],check=True)
