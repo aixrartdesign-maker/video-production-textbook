@@ -2,7 +2,7 @@
 """v2 assembly: new part order, renumbering, generated-image substitution, prologue, image appendix,
 2-pass render with TOC page numbers + running-head overlay."""
 import re, json, subprocess, os, html, glob, sys
-B='/tmp/claude-0/-home-claude/0167432f-a877-5671-a0ae-ef5f130765fd/scratchpad'
+B='/home/claude/work'
 os.chdir(B+'/book_en')
 
 OLD_TITLES={1:'영상이란 무엇인가',2:'영상의 언어',3:'촬영 기기와 촬영 기술',4:'조명과 사운드',5:'편집과 후반 작업',6:'기획과 프리프로덕션',7:'매체 규격과 실감콘텐츠',8:'광고 제작과 사례 연구',9:'플랫폼 운영과 생성형 AI',10:'산업과 시장의 흐름',11:'취업과 커리어',12:'AI 전환기의 실무와 진로',13:'미디어아트와 확장 영상',14:'부록'}
@@ -185,6 +185,25 @@ def _ren(m):
     return 'Figure '+_map.get(old,old)
 H=re.sub(r'Figure (\d+(?:-\d+)?)(?![\d-])',_ren,H)
 print('figures renumbered',_n)
+# ---- v10: regenerate the figure list from the renumbered captions ----
+def _figlist(H,figword):
+    caps=re.findall(r'<figcaption>\s*<b>'+figword+r' (\d+(?:-\d+)?)</b>(.*?)</figcaption>',H,flags=re.S)
+    rows=[];seen=set()
+    for n,c in caps:
+        if n in seen or '-' in n: continue
+        seen.add(n); c=re.sub(r'<[^>]+>','',c).strip()
+        c=re.split(r'(?<=[.!?])\s|(?<=。)',c)[0].rstrip('.。')
+        if len(c)>78: c=c[:76].rstrip()+'…'
+        rows.append((n,c))
+    half=(len(rows)+1)//2; L,R=rows[:half],rows[half:]
+    trs=''.join(f'<tr><td>{a[0]}</td><td>{a[1]}</td><td>{b[0] if b else ""}</td><td>{b[1] if b else ""}</td></tr>\n' for a,b in zip(L,R+[None]*(len(L)-len(R))))
+    m=re.search(r'(<(?:article|section)[^>]*id="fig-list".*?<tbody>)(.*?)(</tbody>)',H,flags=re.S)
+    if not m: print('!! fig-list not found'); return H
+    head=re.sub(r'(<p class="lead">[^<\d]*?)\d+',lambda k:k.group(1)+str(len(rows)),m.group(1),count=1)
+    print('fig-list regenerated',len(rows))
+    return H[:m.start()]+head+trs+m.group(3)+H[m.end():]
+H=_figlist(H,'Figure')
+
 
 CSS_EXTRA='''
 :root{--serif:"Lora","Noto Serif CJK KR",serif;--sans:"Inter","Noto Sans CJK KR",sans-serif}
@@ -484,9 +503,12 @@ cov_html=f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesh
 .bk .b{{font-family:var(--serif);font-size:9.8pt;line-height:1.9;color:var(--ink-2);margin:0 0 9mm;text-align:justify}}
 .bk .a{{font-family:var(--sans);font-size:9pt;color:var(--ink);font-weight:500;margin:0}}
 .bk .isbn{{position:absolute;left:0;top:150mm;font-family:var(--sans);font-size:7pt;color:var(--mut);letter-spacing:.08em}}
+.pub{{position:absolute;font-family:var(--sans);color:var(--ink);font-weight:600;letter-spacing:.04em;margin:0;white-space:nowrap}}
+.pub.f{{right:24mm;bottom:30mm;font-size:10.5pt;line-height:normal}}
+.pub.b{{right:28mm;bottom:20mm;font-size:8pt;line-height:1.5}}
 </style></head><body>
-<div class="pg"><img src="{cover_img}"><div class="ft"><div class="k">A PRACTICAL TEXTBOOK</div><h1>Video<br>Production</h1><p class="s">Thirteen chapters from planning to delivery, for the classroom and the set</p><p class="a">Jia Ahn</p></div></div>
-<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">Video is not about shooting.<br>It is about choosing what to show and what to hide.</p><p class="b">From a single storyboard panel to an LED facade, from the first call time to the first showreel. This book is not a catalog of techniques but the order of decisions made on set. Practice comes first and theory follows, and every figure was redrawn to answer one question: why shoot it this way? Now that generative AI is part of the workflow, it is a book for practicing what does not change: the eye, the promise, the finish.</p><p class="a">Jia Ahn</p></div></div>
+<div class="pg"><img src="{cover_img}"><div class="ft"><div class="k">A PRACTICAL TEXTBOOK</div><h1>Video<br>Production</h1><p class="s">Thirteen chapters from planning to delivery, for the classroom and the set</p><p class="a">Jia Ahn</p></div><p class="pub f">Doshim Co., Ltd.</p></div>
+<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">Video is not about shooting.<br>It is about choosing what to show and what to hide.</p><p class="b">From a single storyboard panel to an LED facade, from the first call time to the first showreel. This book is not a catalog of techniques but the order of decisions made on set. Practice comes first and theory follows, and every figure was redrawn to answer one question: why shoot it this way? Now that generative AI is part of the workflow, it is a book for practicing what does not change: the eye, the promise, the finish.</p><p class="a">Jia Ahn</p></div><p class="pub b">Doshim Co., Ltd.</p></div>
 </body></html>'''
 open('covers.html','w',encoding='utf-8').write(cov_html)
 subprocess.run(['node','render_plain.js','covers.html','covers.pdf'],check=True)

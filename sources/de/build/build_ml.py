@@ -506,6 +506,7 @@ open('overlay.html','w',encoding='utf-8').write('\n'.join(ov))
 subprocess.run(['node','render_plain.js','overlay.html','overlay.pdf'],check=True)
 from pypdf import PdfReader, PdfWriter
 # ---- full-bleed covers rendered separately (zero margins) ----
+PUBN={'en':'Doshim Co., Ltd.','de':'Doshim Co., Ltd.','es':'Doshim Co., Ltd.','it':'Doshim Co., Ltd.','fr':'Doshim Co., Ltd.','ru':'«Дошим»','zh':'Doshim株式会社','ja':'株式会社ドシム'}.get(LANG,'')
 cov_html=f'''<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><link rel="stylesheet" href="book.css"><style>
 @page{{size:A4;margin:0}} body{{margin:0}} .pg{{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;background:#fff}}
 .pg img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.6)}}
@@ -519,9 +520,12 @@ cov_html=f'''<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><lin
 .bk .b{{font-family:var(--serif);font-size:9.8pt;line-height:1.9;color:var(--ink-2);margin:0 0 9mm;text-align:justify}}
 .bk .a{{font-family:var(--sans);font-size:9pt;color:var(--ink);font-weight:500;margin:0}}
 .bk .isbn{{position:absolute;left:0;top:150mm;font-family:var(--sans);font-size:7pt;color:var(--mut);letter-spacing:.08em}}
+.pub{{position:absolute;font-family:var(--sans);color:var(--ink);font-weight:600;letter-spacing:.04em;margin:0;white-space:nowrap}}
+.pub.f{{right:24mm;bottom:30mm;font-size:10.5pt;line-height:normal}}
+.pub.b{{right:28mm;bottom:20mm;font-size:8pt;line-height:1.5}}
 </style></head><body>
-<div class="pg"><img src="{cover_img}"><div class="ft"><div class="k">{T['cover_k']}</div><h1>{T['cover_h1']}</h1><p class="s">{T['cover_sub']}</p><p class="a">{T['author']}</p></div></div>
-<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">{T['back_lead']}</p><p class="b">{T['back_body']}</p><p class="a">{T['author']}</p></div></div>
+<div class="pg"><img src="{cover_img}"><div class="ft"><div class="k">{T['cover_k']}</div><h1>{T['cover_h1']}</h1><p class="s">{T['cover_sub']}</p><p class="a">{T['author']}</p></div><p class="pub f">{PUBN}</p></div>
+<div class="pg"><img src="{back_img}"><div class="bk"><p class="l">{T['back_lead']}</p><p class="b">{T['back_body']}</p><p class="a">{T['author']}</p></div><p class="pub b">{PUBN}</p></div>
 </body></html>'''
 open('covers.html','w',encoding='utf-8').write(cov_html)
 subprocess.run(['node','render_plain.js','covers.html','covers.pdf'],check=True)
